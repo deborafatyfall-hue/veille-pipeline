@@ -1,0 +1,19 @@
+# Flux de veille — une URL par ligne.
+# Les lignes vides et celles commençant par # sont ignorées.
+# Modifie librement cette liste selon la thématique choisie.
+
+# Tech / Linux / open source (français)
+https://www.lemondeinformatique.fr/flux-rss/thematique/toutes-les-actualites/rss.xml
+https://next.ink/feed/
+https://korben.info/feed
+https://linuxfr.org/news.atom
+
+# Numérique grand public (français)
+https://www.numerama.com/feed/
+https://www.journaldugeek.com/feed/
+
+# IA (français)
+https://www.actuia.com/feed/
+
+# Tech (anglais)
+https://hnrss.org/frontpage
