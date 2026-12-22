@@ -15,6 +15,8 @@ import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
 
+import db
+
 BASE_DIR = Path(__file__).resolve().parent
 FEEDS_FILE = BASE_DIR / "feeds.txt"
 USER_AGENT = "VeillePipeline/0.1 (projet d'apprentissage; RSS lecteur)"
@@ -165,6 +167,8 @@ def display(articles: list[dict[str, str]], limit: int) -> None:
 
 
 def main() -> int:
+    db.init_db()
+
     parser = argparse.ArgumentParser(description="Collecte les articles des flux RSS/Atom.")
     parser.add_argument(
         "--limit",
@@ -189,6 +193,13 @@ def main() -> int:
     if not articles:
         print("Aucun article collecté : vérifie les URLs des flux.", file=sys.stderr)
         return 1
+
+    inserted = db.save_articles(articles)
+    ignored = len(articles) - inserted
+    print(
+        f"\nBase de données : {inserted} nouveaux articles enregistrés, "
+        f"{ignored} ignorés (déjà en base)."
+    )
 
     display(articles, max(args.limit, 0))
     return 0
