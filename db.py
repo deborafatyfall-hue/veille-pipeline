@@ -57,3 +57,39 @@ def save_articles(articles):
         return conn.total_changes - before
     finally:
         conn.close()
+
+
+def get_unused_articles(limit=None):
+    conn = get_connection()
+    conn.row_factory = sqlite3.Row
+    try:
+        sql = """
+        SELECT id, title, url, source, published_at
+        FROM articles
+        WHERE used = 0
+        ORDER BY id ASC
+        """
+        if limit is not None:
+            rows = conn.execute(sql + " LIMIT ?", (limit,)).fetchall()
+        else:
+            rows = conn.execute(sql).fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        conn.close()
+
+
+def mark_as_used(ids):
+    if not ids:
+        return 0
+    placeholders = ", ".join("?" for _ in ids)
+    conn = get_connection()
+    try:
+        before = conn.total_changes
+        with conn:
+            conn.execute(
+                f"UPDATE articles SET used = 1 WHERE id IN ({placeholders})",
+                list(ids),
+            )
+        return conn.total_changes - before
+    finally:
+        conn.close()
