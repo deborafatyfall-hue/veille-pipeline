@@ -1,6 +1,6 @@
 # PROGRESS — Pipeline de veille & carrousels
 
-> Dernière mise à jour : 22/12/2026 (fin du Jour 2)
+> Dernière mise à jour : 24/12/2026 (fin du Jour 3)
 
 ## Objectif
 
@@ -56,44 +56,71 @@ Projet 1 du programme « Idées de projets techniques (Python, SQL, Linux, Docke
   - doublons d'URL : **aucun** ;
   - 5 derniers articles : bien présents avec titre et source.
 - [x] `used = 0` pour les 252 articles : prêts à être traités au Jour 3.
-- [ ] Commit et push du Jour 2 (`db.py` + `collect.py`) — **à faire** (état Git au 22/12 : `db.py` non suivi, `collect.py` modifié).
+- [x] Commit `9dc643e` — « Jour 2 : base SQLite et insertion sans doublons » — poussé sur GitHub (`main`)
+
+### Jour 3 — Générateur de brouillons Markdown (terminé le 24/12/2026)
+
+- [x] `db.py` complété :
+  - `get_unused_articles(limit=None)` : `SELECT id, title, url, source, published_at FROM articles WHERE used = 0 ORDER BY id ASC` (+ `LIMIT ?` optionnel), lignes converties en dicts via `sqlite3.Row` ;
+  - `mark_as_used(ids)` : `UPDATE articles SET used = 1 WHERE id IN (?, ?, ...)` avec un `?` par id (requête paramétrée), comptage via `conn.total_changes`, transaction `with conn:` et fermeture dans `finally`.
+- [x] `drafts.py` créé :
+  - `slugify(title, max_length=60)` : normalisation NFKD + ASCII, tirets, longueur limitée (repli `article`) ;
+  - `build_draft(article)` : trame Markdown de carrousel en 5 slides (Accroche, Faits marquants, Pourquoi ça compte, Source, Question finale), titre, source, date et lien pré-remplis ;
+  - `write_draft(article)` : crée `drafts/` au besoin et écrit `drafts/<id>-<slug>.md` en UTF-8 ;
+  - `generate(limit=5)` : `db.init_db()` → lire les articles `used = 0` → écrire tous les fichiers → puis `db.mark_as_used(ids)` (si une écriture échoue, rien n'est marqué en base ; noms de fichiers déterministes) ;
+  - `main()` avec `argparse` : `--limit` (défaut 5, `0` = tous les articles non utilisés).
+- [x] Test réel : **6 brouillons générés** dans `drafts/` (articles ids 1 à 6) → base : **6 articles `used = 1`**, **246 restants `used = 0`**.
+- [x] Vérification sur copie isolée (sans modifier la vraie base) :
+  - `--limit 2` deux fois de suite : ids 7–8 puis 9–10 (jamais les mêmes), `used = 1` : 8 puis 10 ;
+  - `--limit 0` : 242 brouillons restants générés, `used = 1` : 252, `used = 0` : 0 ;
+  - `--limit 0` relancé : `0 brouillon(s) généré(s)` (idempotence) ;
+  - 252 fichiers cohérents (5 slides chacun, un fichier par id `used = 1`).
+- [x] Commits et push :
+  - `2b614b9` — « Jour 3 : génération de brouillons Markdown et marquage used=1 » (`db.py`, `drafts.py`) ;
+  - `25508c2` — « Jour 3 : exemples de brouillons générés » (les 6 premiers brouillons versionnés dans `drafts/`).
 
 ## En cours
 
-- Aucun développement en cours : le Jour 2 est terminé côté code et tests.
-- Reste la clôture Git du Jour 2 : `git add db.py collect.py`, commit et push.
+- Aucun développement en cours : le Jour 3 est terminé côté code, tests et Git.
+- `drafts/` : les 6 premiers brouillons sont versionnés comme exemples ; à trancher avant le Jour 5 si les brouillons suivants sont versionnés ou ignorés.
 
 ## Prochaine étape
 
-### Jour 3 — Générateur de brouillon Markdown
+### Jour 4 — Dockerisation (Dockerfile + Compose)
 
-- [ ] Sélectionner les articles `used = 0` en base
-- [ ] Générer une trame de carrousel Markdown (accroche, faits marquants, sources, question finale) dans `drafts/`
-- [ ] Passer les articles utilisés à `used = 1` dans une même transaction
+- [ ] Installer Docker Engine dans WSL Ubuntu (`sudo`, mot de passe requis) — `docker` est absent de WSL au 24/12
+- [ ] Écrire un `Dockerfile` minimal (Python + code du pipeline)
+- [ ] Écrire `docker-compose.yml` avec volumes persistants pour `data/` et `drafts/`
+- [ ] Vérifier la persistance après destruction du conteneur : la base et les brouillons survivent
 
-**Livrable attendu** : un ou plusieurs brouillons Markdown dans `drafts/`, et les articles traités marqués `used = 1` pour ne pas être régénérés.
+**Livrable attendu** : le pipeline tourne dans un conteneur Docker, et les données (`data/`, `drafts/`) restent présentes après `docker compose down` puis `up`.
 
 ## Décisions et blocages
 
 ### Décisions
 
-- **Bibliothèque standard uniquement** pour les Jours 1 et 2 (`urllib`, `xml.etree.ElementTree`, `sqlite3`, `argparse`, `pathlib`) : aucune dépendance à installer, donc aucun blocage lié à l'absence de pip.
+- **Bibliothèque standard uniquement** pour les Jours 1 à 3 (`urllib`, `xml.etree.ElementTree`, `sqlite3`, `argparse`, `pathlib`, `unicodedata`, `re`) : aucune dépendance à installer, donc aucun blocage lié à l'absence de pip.
 - **Flux par défaut** : tech / Linux / IA / numérique grand public en français + Hacker News. Liste facilement modifiable dans `feeds.txt` selon la niche éditoriale choisie.
 - **Projet stocké dans le dossier de travail Windows** (`...\Projet par défaut\veille-pipeline`), exécuté depuis WSL via `/mnt/c/...` : suffisant pour un projet Python/SQLite léger et visible dans l'espace de travail OpenCode.
 - **SQLite d'abord** (Jour 2), PostgreSQL éventuellement plus tard (Projet 2 / Docker).
 - **Pas de React/JS dans le Projet 1** : le suivi du document Gemini n'en contient pas ; React/JS est prévu pour le Projet 3 (portfolio).
 - **Idempotence en base** : `url UNIQUE` + `INSERT OR IGNORE` plutôt qu'une vérification manuelle avant insertion ; la base elle-même garantit l'absence de doublons.
 - **Base non versionnée** : `data/veille.db` reste locale et est ignorée par Git (`*.db` dans `.gitignore`).
+- **1 article = 1 brouillon** : `drafts/<id>-<slug>.md` (plutôt qu'un fichier unique par date) ; nom déterministe → relancer ne crée pas de doublon de fichier.
+- **Ordre écriture puis marquage** : tous les fichiers sont écrits avant `mark_as_used` ; si une écriture échoue, aucun article n'est marqué en base.
+- **Brouillons exemples versionnés** : les 6 premiers brouillons sont dans Git comme exemples montrables.
 - **Méthode de travail** : spécifications, découpage et revue avec Gemini ; implémentation, tests et commandes dans WSL avec OpenCode.
 - **Suivi du travail** : `PROGRESS.md` (ce fichier) + `README.md` + `POSTMORTEM.md` côté dépôt, et page Notion « Veille-pipeline » côté suivi global.
 
 ### Blocages
 
-- **pip / venv absents dans WSL** (`No module named pip`) — non bloquant pour les Jours 1, 2 et 3 (stdlib). À installer seulement si un jour on a besoin de dépendances externes :
+- **pip / venv absents dans WSL** (`No module named pip`) — non bloquant pour les Jours 1 à 3 (stdlib). À installer seulement si un jour on a besoin de dépendances externes :
   `sudo apt update && sudo apt install -y python3-pip python3-venv`
-- **Docker non installé dans WSL** (ni Docker Desktop) — nécessaire pour le **Jour 4**. Il faudra installer Docker Engine dans Ubuntu (commande `sudo`, mot de passe requis à ce moment-là).
+- **Docker non installé dans WSL** (vérifié le 24/12 : `docker` introuvable) — nécessaire pour le **Jour 4**. Installer Docker Engine dans Ubuntu (commande `sudo`, mot de passe requis à ce moment-là).
 - Aucun autre blocage rencontré.
 
 ### À noter
 
 - La source LinuxFr remonte un nom avec une espace insécable avant les deux-points (`LinuxFr.org\xa0: les dépêches`) : sans impact sur le pipeline, à garder en tête pour d'éventuels traitements de texte.
+- `published_at` est recopié au format brut du flux (ex. `Tue, 22 Dec 2026 11:44:32 GMT` pour RSS) : lisible, à reformater plus tard si besoin.
+- Le titre de l'article est recopié tel quel dans le Markdown du brouillon (les caractères Markdown éventuels ne sont pas échappés).
