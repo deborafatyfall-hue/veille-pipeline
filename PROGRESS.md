@@ -1,6 +1,6 @@
 # PROGRESS — Pipeline de veille & carrousels
 
-> Dernière mise à jour : 24/12/2026 (fin du Jour 3)
+> Dernière mise à jour : 24/12/2026 (fin du Jour 3 ; Jour 3 bis noté pour le 25/12)
 
 ## Objectif
 
@@ -83,8 +83,18 @@ Projet 1 du programme « Idées de projets techniques (Python, SQL, Linux, Docke
 
 - Aucun développement en cours : le Jour 3 est terminé côté code, tests et Git.
 - `drafts/` : les 6 premiers brouillons sont versionnés comme exemples ; à trancher avant le Jour 5 si les brouillons suivants sont versionnés ou ignorés.
+- **Prévu pour demain (25/12/2026)** : **Jour 3 bis — rendu visuel des brouillons** (les fichiers Markdown actuels sont du contenu, pas du design). OpenCode proposera l'idée, le format et les couleurs ; rien n'est encore codé.
 
 ## Prochaine étape
+
+### Jour 3 bis — Rendu visuel des brouillons (prévu le 25/12/2026)
+
+- [ ] Valider la proposition visuelle d'OpenCode : idée, format, palette de couleurs, style des slides
+- [ ] Écrire `render.py` : transformer un brouillon Markdown en diaporama HTML autonome (5 slides, navigation clavier, CSS inline, 0 dépendance)
+- [ ] Prévisualiser dans le navigateur ; export PDF (impression) ou capture PNG par slide
+- [ ] Décider du contenu des slides : `<à compléter>` ou exemple pré-rempli pour la démo
+
+**Livrable attendu** : au moins un brouillon (le n° 1) affiché en 5 slides visuelles dans le navigateur, ouvrable hors ligne.
 
 ### Jour 4 — Dockerisation (Dockerfile + Compose)
 
@@ -109,6 +119,7 @@ Projet 1 du programme « Idées de projets techniques (Python, SQL, Linux, Docke
 - **1 article = 1 brouillon** : `drafts/<id>-<slug>.md` (plutôt qu'un fichier unique par date) ; nom déterministe → relancer ne crée pas de doublon de fichier.
 - **Ordre écriture puis marquage** : tous les fichiers sont écrits avant `mark_as_used` ; si une écriture échoue, aucun article n'est marqué en base.
 - **Brouillons exemples versionnés** : les 6 premiers brouillons sont dans Git comme exemples montrables.
+- **Visuel prévu (Jour 3 bis)** : les brouillons Markdown sont du contenu, pas du design ; le rendu visuel sera ajouté séparément via un diaporama HTML généré en Python (stdlib), sans outil externe ni dépendance.
 - **Méthode de travail** : spécifications, découpage et revue avec Gemini ; implémentation, tests et commandes dans WSL avec OpenCode.
 - **Suivi du travail** : `PROGRESS.md` (ce fichier) + `README.md` + `POSTMORTEM.md` côté dépôt, et page Notion « Veille-pipeline » côté suivi global.
 
