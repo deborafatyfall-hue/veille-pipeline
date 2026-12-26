@@ -1,0 +1,16 @@
+services:
+  pipeline:
+    image: veille-pipeline:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /app
+    environment:
+      COLLECT_LIMIT: "${COLLECT_LIMIT:-0}"
+      DRAFTS_LIMIT: "${DRAFTS_LIMIT:-5}"
+    volumes:
+      - ./data:/app/data
+      - ./drafts:/app/drafts
+      - ./logs:/app/logs
+    restart: "no"

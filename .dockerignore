@@ -1,0 +1,9 @@
+.git
+.gitignore
+__pycache__/
+*.pyc
+data/
+drafts/
+logs/
+examples/
+docs/
