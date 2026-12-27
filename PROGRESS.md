@@ -1,6 +1,6 @@
 # PROGRESS — Pipeline de veille & carrousels
 
-> Dernière mise à jour : 24/12/2026 (fin du Jour 3 ; Jour 3 bis noté pour le 25/12)
+> Dernière mise à jour : 27/12/2026 (fin du Jour 5 — Projet 1 V1 terminé, 5/5)
 
 ## Objectif
 
@@ -81,29 +81,14 @@ Projet 1 du programme « Idées de projets techniques (Python, SQL, Linux, Docke
 
 ## En cours
 
-- Aucun développement en cours : le Jour 3 est terminé côté code, tests et Git.
-- `drafts/` : les 6 premiers brouillons sont versionnés comme exemples ; à trancher avant le Jour 5 si les brouillons suivants sont versionnés ou ignorés.
-- **Prévu pour demain (25/12/2026)** : **Jour 3 bis — rendu visuel des brouillons** (les fichiers Markdown actuels sont du contenu, pas du design). OpenCode proposera l'idée, le format et les couleurs ; rien n'est encore codé.
+- Aucun développement en cours : les Jours 1 à 5 du Projet 1 sont terminés (5/5).
+- `drafts/` : les 6 premiers brouillons restent versionnés comme exemples ; les suivants sont ignorés (`drafts/*`).
 
 ## Prochaine étape
 
-### Jour 3 bis — Rendu visuel des brouillons (prévu le 25/12/2026)
+### Projet 2 — Tracker de prospection / mini-CRM (à venir)
 
-- [ ] Valider la proposition visuelle d'OpenCode : idée, format, palette de couleurs, style des slides
-- [ ] Écrire `render.py` : transformer un brouillon Markdown en diaporama HTML autonome (5 slides, navigation clavier, CSS inline, 0 dépendance)
-- [ ] Prévisualiser dans le navigateur ; export PDF (impression) ou capture PNG par slide
-- [ ] Décider du contenu des slides : `<à compléter>` ou exemple pré-rempli pour la démo
-
-**Livrable attendu** : au moins un brouillon (le n° 1) affiché en 5 slides visuelles dans le navigateur, ouvrable hors ligne.
-
-### Jour 4 — Dockerisation (Dockerfile + Compose)
-
-- [ ] Installer Docker Engine dans WSL Ubuntu (`sudo`, mot de passe requis) — `docker` est absent de WSL au 24/12
-- [ ] Écrire un `Dockerfile` minimal (Python + code du pipeline)
-- [ ] Écrire `docker-compose.yml` avec volumes persistants pour `data/` et `drafts/`
-- [ ] Vérifier la persistance après destruction du conteneur : la base et les brouillons survivent
-
-**Livrable attendu** : le pipeline tourne dans un conteneur Docker, et les données (`data/`, `drafts/`) restent présentes après `docker compose down` puis `up`.
+- FastAPI, PostgreSQL, Nginx, UFW.
 
 ## Décisions et blocages
 
@@ -127,7 +112,7 @@ Projet 1 du programme « Idées de projets techniques (Python, SQL, Linux, Docke
 
 - **pip / venv absents dans WSL** (`No module named pip`) — non bloquant pour les Jours 1 à 3 (stdlib). À installer seulement si un jour on a besoin de dépendances externes :
   `sudo apt update && sudo apt install -y python3-pip python3-venv`
-- **Docker non installé dans WSL** (vérifié le 24/12 : `docker` introuvable) — nécessaire pour le **Jour 4**. Installer Docker Engine dans Ubuntu (commande `sudo`, mot de passe requis à ce moment-là).
+- **Docker** : installé et opérationnel dans WSL Ubuntu depuis le 27/12/2026 — plus de blocage.
 - Aucun autre blocage rencontré.
 
 ### À noter
