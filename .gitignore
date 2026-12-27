@@ -16,3 +16,5 @@ logs/
 Thumbs.db
 .vscode/
 .idea/
+
+drafts/*
