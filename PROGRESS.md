@@ -135,3 +135,13 @@ Projet 1 du programme « Idées de projets techniques (Python, SQL, Linux, Docke
 - La source LinuxFr remonte un nom avec une espace insécable avant les deux-points (`LinuxFr.org\xa0: les dépêches`) : sans impact sur le pipeline, à garder en tête pour d'éventuels traitements de texte.
 - `published_at` est recopié au format brut du flux (ex. `Tue, 22 Dec 2026 11:44:32 GMT` pour RSS) : lisible, à reformater plus tard si besoin.
 - Le titre de l'article est recopié tel quel dans le Markdown du brouillon (les caractères Markdown éventuels ne sont pas échappés).
+
+## Jour 4 — Dockerisation du pipeline (26–27/12/2026) ✅
+- Commit de référence : `6604af7` (`Dockerfile`, `docker-compose.yml` avec `user: "${UID:-1000}:${GID:-1000}"`, `run_pipeline.sh`, `.dockerignore`).
+- Image `veille-pipeline:local` construite ; persistance validée après `docker compose down` et propriétaires `hp_elitebookfdf` vérifiés après création préalable des dossiers hôtes.
+
+## Jour 5 — Automatisation, logs et clôture (27/12/2026) ✅
+- `run_pipeline.sh` rendu portable (`BASE_DIR`, `cd`, messages `ERREUR`), mode exécutable enregistré via `git add --chmod=+x`, `drafts/*` ajouté à `.gitignore`.
+- `cron` configuré (`0 0 * * * ... docker compose run --rm -T pipeline >> logs/cron.log 2>&1`) ; `logrotate.conf` installé dans `/etc/logrotate.d/veille-pipeline` (`644`).
+- Exécution réelle validée (397 articles / 7 utilisés, sans doublon dans `logs/veille.log`) et rotation forcée vérifiée (`logs/veille.log.1.gz`).
+- Documentation (`README.md`, `POSTMORTEM.md`, `PROGRESS.md`) mise à jour pour la clôture 5/5.

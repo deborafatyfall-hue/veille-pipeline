@@ -1,34 +1,20 @@
-# Post-mortem — journal des erreurs et résolutions
+# POSTMORTEM — veille-pipeline
 
-Chaque erreur rencontrée est notée ici : ce qui s'est passé, pourquoi,
-et comment elle a été résolue. C'est souvent la partie la plus précieuse
-du projet, pour toi comme pour un recruteur.
+## Jour 1 — Dépendances Python
+- **Problème** : `pip` absent dans l'environnement initial.
+- **Résolution** : conception du pipeline en Python standard library uniquement (`urllib`, `xml.etree.ElementTree`, `sqlite3`).
 
-## Modèle
+## Jour 4 — Dockerisation & droits (`root`)
+- **Problème** : démon Docker non installé au départ ; absence de `newgrp` sous WSL Ubuntu pour recharger le groupe `docker`.
+- **Résolution** : installation de Docker Engine + Compose v2, redémarrage de la session WSL.
+- **Problème** : sans directive `user:`, les brouillons et journaux créés via bind mounts appartenaient à `root:root`.
+- **Résolution** : ajout de `user: "${UID:-1000}:${GID:-1000}"` dans `docker-compose.yml`.
+- **Problème** : absence du dossier `logs/` côté hôte avant `docker compose up`, provoquant un `Permission denied` sur `/app/logs/veille.log` une fois le conteneur passé en `1000:1000`.
+- **Résolution** : création préalable de `mkdir -p data drafts logs` sur l'hôte.
 
-### AAAA-MM-JJ — Titre court de l'erreur
-
-- **Contexte** : commande ou étape en cours
-- **Erreur** :
-  ```
-  message exact
-  ```
-- **Cause** :
-- **Résolution** :
-- **Leçon** :
-
----
-
-## Entrées
-
-### 2026-12-21 — Mise en place du Jour 1
-
-- **Contexte** : initialisation du dépôt et lancement de `collect.py`.
-- **Erreur** : `python3 -m pip` indisponible dans WSL (`No module named pip`).
-- **Cause** : paquets `python3-pip` / `python3-venv` absents de la distribution.
-- **Résolution** : pour le Jour 1, script écrit uniquement avec la bibliothèque
-  standard (`urllib`, `xml.etree.ElementTree`) — aucune installation nécessaire.
-  Pour la suite (si besoin de dépendances externes) :
-  `sudo apt update && sudo apt install -y python3-pip python3-venv`.
-- **Leçon** : avant d'installer des dépendances, vérifier ce que la bibliothèque
-  standard couvre déjà. Moins de dépendances = moins de pannes.
+## Jour 5 — Portabilité, `cron` et `logrotate`
+- **Problème** : chemins `/app/...` codés en dur dans la première version de `run_pipeline.sh` et absence de ligne `ERREUR` explicite en cas d'échec.
+- **Résolution** : calcul de `BASE_DIR` depuis `BASH_SOURCE[0]`, `cd "$BASE_DIR"`, garde-fous `if ! ...` et messages d'erreur horodatés.
+- **Problème** : doublon potentiel dans `logs/veille.log` si `cron` redirige `docker compose` vers le même fichier que `tee -a`, plus avertissement de permissions (`0755`) et directive `su` sur `/mnt/c` avec `logrotate`.
+- **Résolution** : redirection `cron` vers `logs/cron.log` avec `-T`, `chmod 644` sur `/etc/logrotate.d/veille-pipeline`, conservation de `su hp_elitebookfdf hp_elitebookfdf` et `copytruncate`.
+- **Note éditoriale / parsing** : vigilance sur les caractères spéciaux dans les flux (ex. espaces insécables sur certains flux comme LinuxFr) et transmission explicite de `COLLECT_LIMIT` / `DRAFTS_LIMIT`.
